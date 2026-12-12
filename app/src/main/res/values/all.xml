@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="blu">#4E91E6</color>
+    <color name="blu_dark">#195EB4</color>
+    <color name="ink">#253035</color>
+    <color name="gray">#718E9C</color>
+    <color name="soft">#EDF4FC</color>
+    <color name="line">#D8E5F5</color>
+    <color name="white">#FFFFFF</color>
+    <color name="jr">#FF7D1A</color>
+    <color name="jr_dark">#FF6600</color>
+    <color name="jr_soft">#FFF1E6</color>
+
+    <string name="app_name">بلو</string>
+
+    <style name="Theme.Blu" parent="Theme.Material3.Light.NoActionBar">
+        <item name="android:windowBackground">@color/soft</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:navigationBarColor">@color/white</item>
+        <item name="colorPrimary">@color/blu</item>
+    </style>
+
+    <style name="BluTil" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxCornerRadiusTopStart">14dp</item>
+        <item name="boxCornerRadiusTopEnd">14dp</item>
+        <item name="boxCornerRadiusBottomStart">14dp</item>
+        <item name="boxCornerRadiusBottomEnd">14dp</item>
+        <item name="boxStrokeColor">@color/blu</item>
+        <item name="hintTextColor">@color/gray</item>
+    </style>
+</resources>
