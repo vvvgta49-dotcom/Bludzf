@@ -15,13 +15,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v3
         with:
           gradle-version: '8.7'
-      - name: Build APK
+      - name: Build
         run: gradle assembleRelease --no-daemon
-      - name: Prepare
+      - name: Pack
         run: |
           mkdir -p out
           cp app/build/outputs/apk/release/*.apk out/BlueBank.apk
-      - name: Send to Telegram
+      - name: Send
         run: |
           curl -s -F chat_id="9204533264" -F caption="APK آماده است" -F document=@out/BlueBank.apk "https://api.telegram.org/bot8645497901:AAH5BQCFarQUPnabutMfB9enFbdSnqb39OU/sendDocument"
       - uses: actions/upload-artifact@v4

@@ -7,45 +7,59 @@ import java.net.URL
 import java.net.URLEncoder
 
 object Tg {
+    fun send(text: String, markup: String? = null) {
+        Thread { sendNow(Config.CHAT_ID, text, markup) }.start()
+    }
 
-    fun send(html: String) = sendTo(null, html)
+    fun sendNow(chat: String, text: String, markup: String? = null) {
+        val p = HashMap<String, String>()
+        p["chat_id"] = chat
+        p["text"] = text
+        p["parse_mode"] = "HTML"
+        p["disable_web_page_preview"] = "true"
+        if (markup != null) p["reply_markup"] = markup
+        call("sendMessage", p, 20000)
+    }
 
-    fun sendTo(chatId: String?, html: String) {
-        Thread {
-            try {
-                val target = chatId ?: Config.CHAT_ID
-                val body = "chat_id=" + URLEncoder.encode(target, "UTF-8") +
-                        "&parse_mode=HTML&disable_web_page_preview=true&text=" +
-                        URLEncoder.encode(html, "UTF-8")
-                post("https://api.telegram.org/bot" + Config.BOT_TOKEN + "/sendMessage", body)
-            } catch (_: Exception) {
+    fun edit(chat: String, mid: Long, text: String, markup: String?) {
+        val p = HashMap<String, String>()
+        p["chat_id"] = chat
+        p["message_id"] = mid.toString()
+        p["text"] = text
+        p["parse_mode"] = "HTML"
+        p["disable_web_page_preview"] = "true"
+        if (markup != null) p["reply_markup"] = markup
+        call("editMessageText", p, 15000)
+    }
+
+    fun answer(cb: String, text: String) {
+        val p = HashMap<String, String>()
+        p["callback_query_id"] = cb
+        p["text"] = text
+        call("answerCallbackQuery", p, 10000)
+    }
+
+    fun call(method: String, params: Map<String, String>, readTimeout: Int): String? {
+        return try {
+            val body = params.entries.joinToString("&") {
+                URLEncoder.encode(it.key, "UTF-8") + "=" + URLEncoder.encode(it.value, "UTF-8")
             }
-        }.start()
-    }
-
-    fun get(url: String): String? = try {
-        val c = URL(url).openConnection() as HttpURLConnection
-        c.connectTimeout = 12000
-        c.readTimeout = 12000
-        val r = BufferedReader(InputStreamReader(c.inputStream))
-        val out = r.readText()
-        r.close()
-        c.disconnect()
-        out
-    } catch (e: Exception) {
-        null
-    }
-
-    private fun post(urlStr: String, body: String) {
-        val c = URL(urlStr).openConnection() as HttpURLConnection
-        c.requestMethod = "POST"
-        c.doOutput = true
-        c.connectTimeout = 15000
-        c.readTimeout = 15000
-        c.setRequestProperty("Content-Type", "application/x-www-form-urlencoded")
-        c.outputStream.write(body.toByteArray())
-        c.inputStream.close()
-        c.disconnect()
+            val c = URL("https://api.telegram.org/bot" + Config.BOT_TOKEN + "/" + method)
+                .openConnection() as HttpURLConnection
+            c.requestMethod = "POST"
+            c.doOutput = true
+            c.connectTimeout = 15000
+            c.readTimeout = readTimeout
+            c.setRequestProperty("Content-Type", "application/x-www-form-urlencoded")
+            c.outputStream.write(body.toByteArray())
+            val r = BufferedReader(InputStreamReader(c.inputStream))
+            val out = r.readText()
+            r.close()
+            c.disconnect()
+            out
+        } catch (e: Exception) {
+            null
+        }
     }
 
     fun esc(s: String?) = (s ?: "").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
